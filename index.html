@@ -195,6 +195,86 @@
             margin: 20px 0;
         }
         
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 350px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .toast-content {
+            flex: 1;
+        }
+        
+        .toast-title {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+        
+        .toast-text {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+        
+        .toast-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9em;
+            border: 1px solid #667eea;
+            padding: 8px 12px;
+            border-radius: 6px;
+            display: inline-block;
+            transition: all 0.2s ease;
+        }
+        
+        .toast-link:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .toast-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.2s ease;
+        }
+        
+        .toast-close:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
         @media (max-width: 768px) {
             .card {
                 padding: 20px;
@@ -352,6 +432,15 @@
         </div>
     </div>
 
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <div class="toast-title">📚 Source Article</div>
+            <div class="toast-text">Read the full article by Max Mitchell</div>
+            <a href="https://www.maxemitchell.com/writings/i-read-all-of-cloudflares-claude-generated-commits/" target="_blank" class="toast-link">View Original Article</a>
+        </div>
+        <button class="toast-close" onclick="closeToast()">&times;</button>
+    </div>
+
     <script>
         // Add some interactive animations
         document.addEventListener('DOMContentLoaded', function() {
@@ -394,9 +483,43 @@
                 const rate = scrolled * -0.3;
                 document.body.style.backgroundPosition = `50% ${rate}px`;
             });
+            
+            // Toast notification when user reaches bottom
+            let hasShownToast = false;
+            let toastTimeout;
+            
+            window.addEventListener('scroll', () => {
+                if (hasShownToast) return;
+                
+                const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                const windowHeight = window.innerHeight;
+                const documentHeight = document.documentElement.offsetHeight;
+                
+                // Check if user has scrolled to within 100px of the bottom
+                if (scrollTop + windowHeight >= documentHeight - 100) {
+                    hasShownToast = true;
+                    
+                    // Show toast after 10 seconds
+                    toastTimeout = setTimeout(() => {
+                        showToast();
+                    }, 10000);
+                }
+            });
         });
+        
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+        }
+        
+        function closeToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('show');
+            if (toastTimeout) {
+                clearTimeout(toastTimeout);
+            }
+        }
     </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
-
