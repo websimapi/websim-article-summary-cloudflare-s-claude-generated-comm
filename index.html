@@ -443,6 +443,8 @@
 
     <script>
         // Add some interactive animations
+        let toastTimeout; // Move toastTimeout to global scope
+        
         document.addEventListener('DOMContentLoaded', function() {
             // Animate cards on scroll
             const cards = document.querySelectorAll('.card');
@@ -486,7 +488,6 @@
             
             // Toast notification when user reaches bottom
             let hasShownToast = false;
-            let toastTimeout;
             
             window.addEventListener('scroll', () => {
                 if (hasShownToast) return;
